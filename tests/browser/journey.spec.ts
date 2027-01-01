@@ -30,8 +30,13 @@ test("T13 keyboard signup, capture, refusal, citations, export and erase", async
   await expect(page.getByRole("link", { name: "View memory" })).toBeVisible();
   await expect(button("Start export")).toHaveCount(1);
   await page.locator("summary").first().click();
+  await expect(page.getByText("Why this memory?").first()).toBeVisible();
   await expect(page.locator("blockquote").first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByLabel("Phrase").fill("absent");
+  await button("Search").click();
+  await expect(page.getByText(/No matches/)).toBeVisible();
+  await button("Reset").click();
   await button("Start export").click();
   const download = page.waitForEvent("download");
   await button("Download JSON").click();
