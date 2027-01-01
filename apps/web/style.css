@@ -11,3 +11,122 @@ main {
   margin: auto;
   padding: clamp(16px, 4vw, 56px);
 }
+header,
+nav,
+form {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+header,
+nav {
+  justify-content: space-between;
+  padding: 12px 0;
+}
+strong {
+  font-size: 26px;
+  letter-spacing: -1px;
+}
+fieldset {
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  margin: 0;
+}
+article,
+section {
+  padding: clamp(18px, 4vw, 40px);
+  background: white;
+  border: 1px solid #d9e3db;
+  border-radius: 22px;
+  margin: 18px 0;
+  overflow-wrap: anywhere;
+}
+article {
+  max-width: 480px;
+  margin: 7vh auto;
+}
+small {
+  letter-spacing: 2px;
+  font-weight: bold;
+}
+h1,
+h2 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  line-height: 1.12;
+  margin: 0 0 22px;
+}
+h1 {
+  font-size: clamp(38px, 5vw, 62px);
+  margin-top: 14px;
+}
+h2 {
+  font-size: 32px;
+}
+form {
+  align-items: end;
+  margin-bottom: 16px;
+}
+label {
+  display: block;
+  flex: 1 1 180px;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 14px;
+}
+article label {
+  flex-basis: 100%;
+}
+input,
+select,
+textarea,
+button {
+  display: block;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  font: inherit;
+  border-radius: 10px;
+  border: 1px solid #b5c9bf;
+  background: white;
+  color: inherit;
+  width: 100%;
+  margin-top: 6px;
+}
+button {
+  display: inline-block;
+  width: auto;
+  background: #13594a;
+  color: white;
+  border-color: transparent;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.light {
+  background: #e6efe9;
+  color: #13594a;
+}
+aside {
+  position: sticky;
+  top: 0;
+  padding: 16px 22px;
+  background: #113f36;
+  color: white;
+  border-radius: 14px;
+  z-index: 1;
+  overflow-wrap: anywhere;
+}
+[role="alert"] {
+  color: #a12a18;
+}
+p {
+  color: #53685f;
+}
+code {
+  display: block;
+}
