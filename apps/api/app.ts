@@ -1,0 +1,24 @@
+import express from "express";
+import { db } from "./db";
+export function createApp() {
+  const app = express();
+  app.disable("x-powered-by");
+  app.use(
+    "/api",
+    (_req, res, next) => {
+      res.set("Cache-Control", "no-store");
+      next();
+    },
+    express.json({ limit: "1mb" }),
+  );
+  app.get("/api/health", async (_req, res) => {
+    try {
+      await db.$queryRaw`SELECT 1 FROM "User" LIMIT 1`;
+      res.json({ ready: true });
+    } catch {
+      res.status(503).json({ ready: false });
+    }
+  });
+  app.use(express.static("apps/web/dist"));
+  return app;
+}

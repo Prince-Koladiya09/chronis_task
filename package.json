@@ -2,7 +2,13 @@
   "name": "chronis_task",
   "version": "1.0.0",
   "description": "",
-  "scripts": {},
+  "scripts": {
+    "lint":"biome lint apps packages tests prisma",
+    "typecheck":"tsc",
+    "test:integration":"vitest run tests/integration",
+    "build":"vite build apps/web",
+    "start":"tsx apps/api/server.ts"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Prince-Koladiya09/chronis_task.git"

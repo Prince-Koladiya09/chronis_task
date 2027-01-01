@@ -1,0 +1,13 @@
+body {
+  margin: 0;
+  background: #f4f6f1;
+  color: #143933;
+  font:
+    16px / 1.55 system-ui,
+    sans-serif;
+}
+main {
+  max-width: 1080px;
+  margin: auto;
+  padding: clamp(16px, 4vw, 56px);
+}

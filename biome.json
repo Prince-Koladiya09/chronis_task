@@ -1,0 +1,1 @@
+{"files":{"includes":["apps/**","packages/**","tests/**","prisma/*.ts","!!**/dist/**"]},"formatter":{"indentStyle":"space","lineWidth":100}}
