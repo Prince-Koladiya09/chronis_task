@@ -78,3 +78,43 @@ The Compose runtime role can select and insert audit records. A trigger also rej
 ### Sources and scope
 
 The supplied SDE assignment, PRD and revised working instructions define the required behavior. The repository contains generated practice code. No live Chronis system was tested. See the [checkout action](https://github.com/actions/checkout) and [Node setup action](https://github.com/actions/setup-node) for the workflow dependencies. The lockfile records tool versions. Patched effect and deepmerge-ts versions are scoped to Prisma configuration. Recheck them on the next Prisma upgrade.
+
+## Local review
+
+All exercises use fictional accounts and the isolated PostgreSQL database. Source files below are under tests/integration. Reproduce with npm run test:integration. The browser journey is in tests/browser/journey.spec.ts.
+
+| Area | Fixture and expected behavior | Observed result and correction |
+|---|---|---|
+| Ownership | A and B mention Mira. Swap resource IDs and attempt to override ownership. Only the current owner should see the evidence. | device, ask, review and exports checks denied foreign reads and deletion. An extra query field was ignored until the parser fix below. |
+| Replay | Retry after OFF, individual delete and account erase. All must be refused. | history, deletion and erase checks returned 403, 409 and 401 respectively. The original evidence stayed deleted. |
+| Malformed inputs | Try invalid dates, emoji at the byte cap, over-limit text, a megabyte request and unsupported JSON encoding. | batches and review accepted the boundary and rejected malformed inputs. Fixed the encoding status below. The timeline treats percent as a literal. |
+| Sensitive logging | Send a synthetic private string and device credential. No request data should appear in errors or application console calls. | review checked console.log, console.error and two error bodies. None contained either value. Infrastructure outside this local process is outside the test. |
+| Audit edits | Update an audit row and replace the separate checkpoint in an isolated fixture. | audit rejected the row edit and returned false for the changed checkpoint. No text or tokens were found in the audit record. |
+| Races | Submit duplicate batches, then pause an authenticated write and worker across erase. | batches stored one copy and race rejected the stale write with 401. No artifact or event survived. review also exercised interruption retries and individual deletion during publication. |
+
+### Two regression records
+
+These are excerpts from local Vitest output. The original API was present at 02e18a9. The dependency update did not change the handlers. The test and corrections shipped together in 50280d1.
+
+1. A question with an unexpected ownerId query parameter reached the owner-scoped handler. No other owner's data was returned, but the invalid field was silently ignored. The API now allows only the page parameter on supported GET lists.
+
+```text
+FAIL tests/integration/review.test.ts > T01 reject ownership overrides in query and body
+Error: expected 400 "Bad Request", got 200 "OK"
+```
+
+2. The JSON parser rejected a non-UTF charset with an unsupported-media status. Our middleware fell through to the generic server-error branch. The handler now treats this parser error as a malformed request and returns a safe message.
+
+```text
+FAIL tests/integration/review.test.ts > T11 T12 unsupported media types and malformed requests fail safely
+AssertionError: expected 500 to be 400 // Object.is equality
+```
+
+The same two tests after both corrections ran as follows.
+
+```text
+Test Files  1 passed (1)
+Tests  2 passed (2)
+```
+
+Additional findings included rejection of minute-only timestamps with an explicit offset and two privacy panels after asking a question. Normalization before validation and a single persistent Privacy component corrected these. See ingest.test.ts and the browser journey.
