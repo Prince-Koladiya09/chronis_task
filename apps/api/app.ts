@@ -1,6 +1,8 @@
 import express from "express";
 import { db } from "./db";
-export function createApp() {
+import { sessions, type Options } from "./auth";
+import { errors } from "./core";
+export function createApp(options: Options = { now: () => new Date() }) {
   const app = express();
   app.disable("x-powered-by");
   app.use(
@@ -20,5 +22,7 @@ export function createApp() {
     }
   });
   app.use(express.static("apps/web/dist"));
+  sessions(app, options);
+  app.use(errors);
   return app;
 }
