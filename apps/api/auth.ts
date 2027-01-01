@@ -49,7 +49,8 @@ export function authorize(
       },
       { timeout: 20000 },
     );
-    res.status(status).json(result);
+    // Erase returns cleanup work that can only run after the pending flag commits.
+    res.status(status).json(typeof result === "function" ? await result() : result);
   };
 }
 export function sessions(app: Express, options: Options) {
