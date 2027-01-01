@@ -7,6 +7,7 @@
     "typecheck":"tsc",
     "test":"vitest run tests/unit",
     "test:integration":"tsx tests/guard.ts && vitest run tests/integration",
+    "test:e2e":"playwright test",
     "build":"vite build apps/web",
     "seed:demo":"tsx prisma/seed.ts",
     "db:test":"docker compose -p chronis-tests -f compose.test.yaml up -d --wait",
