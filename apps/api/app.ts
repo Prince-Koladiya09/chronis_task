@@ -1,5 +1,6 @@
 import { devices } from "./devices";
 import { switches } from "./switches";
+import { events } from "./events";
 import express from "express";
 import { db } from "./db";
 import { sessions, type Options } from "./auth";
@@ -27,6 +28,7 @@ export function createApp(options: Options = { now: () => new Date() }) {
   sessions(app, options);
   devices(app, options);
   switches(app, options);
+  events(app, options);
   app.use(errors);
   return app;
 }

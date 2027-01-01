@@ -7,8 +7,14 @@ export async function ingest(ctx: Context, input: unknown) {
   const { events } = batch.parse(input);
   const device = await tx.device.findUniqueOrThrow({ where: { id: deviceId } });
   if (!device.on) reject(403, "off", "Capture is OFF. Check the device switch.");
+  const history = await tx.switchReport.findMany({
+    where: { deviceId },
+    orderBy: { revision: "desc" },
+  });
   let inserted = 0;
   for (const [index, row] of events.entries()) {
+    if (row.capturedAt > ctx.now || !history.find((r) => r.at <= row.capturedAt)?.on)
+      reject(400, "outside_interval", "Check capture time and ON history at row " + (index + 1));
     const eventId = row.eventId;
     const removed = await tx.deletedEventMarker.findUnique({
       where: { deviceId_marker: { deviceId, marker: marker(deviceId, eventId) } },
