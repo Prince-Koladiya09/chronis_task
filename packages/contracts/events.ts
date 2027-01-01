@@ -7,8 +7,10 @@ export const batch = z.strictObject({
     .array(
       z.strictObject({
         eventId: clean.refine((s) => s.length <= 128),
-        capturedAt: z.iso
-          .datetime({ offset: true })
+        capturedAt: z
+          .string()
+          .transform((s) => s.replace(/(T\d\d:\d\d)(Z|[+-]\d\d:\d\d)$/, "$1:00$2"))
+          .pipe(z.iso.datetime({ offset: true }))
           .refine(
             (s) =>
               Number.isFinite(Date.parse(s)) &&
