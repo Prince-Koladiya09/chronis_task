@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: localdemo
+      POSTGRES_DB: chronis
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "chronis"]
+      interval: 2s
+      retries: 30
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:localdemo@db:5432/chronis
+      AUDIT_KEY: ${AUDIT_KEY:-local-fixture-only}
+    ports:
+      - "127.0.0.1:${CHRONIS_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 3s
+      retries: 30
+volumes:
+  data:
