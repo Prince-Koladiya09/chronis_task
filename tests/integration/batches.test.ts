@@ -21,3 +21,13 @@ test("T11 enforce request and text limits without reflecting content", async () 
   await f.get("events", token).expect(200, []);
   await send([row(1, "👋".repeat(2048)), row(2, content)]).expect(200);
 });
+test("timeline filters use literal phrase and inclusive UTC range", async () => {
+  const { f, token, send } = await setup();
+  await send([row(1, "100% done"), row(3, "1000 done")]).expect(200);
+  const device = (await f.get("devices", token)).body[0].id;
+  const query = { device, phrase: "100%", from: "2027-01-01", to: "2027-01-03" };
+  expect((await f.post("events/search", token, query)).body).toHaveLength(1);
+  expect(
+    (await f.post("events/search", token, { ...query, from: "2027-01-02" })).body,
+  ).toHaveLength(0);
+});

@@ -5,12 +5,14 @@ import { Evidence, type Memory, type Answer } from "./Evidence";
 import { Privacy } from "./Privacy";
 export type Source = Capture & { id: string; deviceId: string };
 export function Workspace({
+  devices,
   leave,
   device,
   secret,
   token,
   run,
 }: {
+  devices: Device[];
   leave: (message: string) => void;
   device?: Device;
   secret: string;
@@ -23,7 +25,9 @@ export function Workspace({
   const [result, show] = useState("");
   const [memories, remember] = useState<Memory[]>([]),
     [answer, reply] = useState<Answer>();
+  const [filtered, filter] = useState<Source[]>();
   async function load() {
+    filter(undefined);
     reply(undefined);
     remember(await list<Memory>("memories", token));
     update(await list<Source>("events", token));
@@ -124,7 +128,9 @@ export function Workspace({
             <p>{answer.answer}</p>
             {answer.citations.map((m) => (
               <div key={m.id}>
-                <a href={"#memory-" + m.id}>View memory</a>
+                <a onClick={() => filter(undefined)} href={"#memory-" + m.id}>
+                  View memory
+                </a>
                 <Evidence memory={m} />
               </div>
             ))}
@@ -142,11 +148,56 @@ export function Workspace({
       </section>
       <section>
         <h2>Timeline</h2>
+        <form
+          onReset={() => filter(undefined)}
+          onSubmit={(e) => {
+            e.preventDefault();
+            const fields = Object.fromEntries(new FormData(e.currentTarget));
+            run(async () => {
+              const matches: Source[] = [];
+              for (let page = 0; ; page++) {
+                const next = await api<Source[]>("events/search", token, { ...fields, page });
+                matches.push(...next);
+                if (next.length < 50) break;
+              }
+              filter(matches);
+            });
+          }}
+        >
+          <label>
+            Phrase
+            <input name="phrase" maxLength={256} />
+          </label>
+          <label>
+            Device filter
+            <select name="device">
+              <option value="">All devices</option>
+              {devices.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            From (UTC)
+            <input type="date" name="from" />
+          </label>
+          <label>
+            Through (UTC)
+            <input type="date" name="to" />
+          </label>
+          <button type="submit">Search</button>
+          <button type="reset" className="light">
+            Reset
+          </button>
+        </form>
+        {filtered?.length === 0 && <p>No matches. Reset the filters to see all events.</p>}
         <button type="button" className="light" onClick={() => run(load)}>
           Refresh timeline
         </button>
         {!rows.length && <p>No captures yet.</p>}
-        {rows.map((row) => (
+        {(filtered ?? rows).map((row) => (
           <div className="entry" key={row.id} id={"event-" + row.id}>
             <small>
               {row.capturedAt} · #{row.sequence}
@@ -168,6 +219,7 @@ export function Workspace({
                     reply(undefined);
                     remember([]);
                     invalidate((n) => n + 1);
+                    filter(undefined);
                     update([]);
                     set([]);
                     show("");
