@@ -2,18 +2,22 @@ import { useEffect, useState } from "react";
 import type { Capture } from "../../packages/contracts/events";
 import { api, list, type Device, type Run } from "./client";
 import { Evidence, type Memory, type Answer } from "./Evidence";
+import { Privacy } from "./Privacy";
 export type Source = Capture & { id: string; deviceId: string };
 export function Workspace({
+  leave,
   device,
   secret,
   token,
   run,
 }: {
+  leave: (message: string) => void;
   device?: Device;
   secret: string;
   token: string;
   run: Run;
 }) {
+  const [version, invalidate] = useState(0);
   const [rows, update] = useState<Source[]>([]);
   const [batch, set] = useState<Capture[]>([]);
   const [result, show] = useState("");
@@ -124,6 +128,7 @@ export function Workspace({
                 <Evidence memory={m} />
               </div>
             ))}
+            <Privacy key={version} run={run} token={token} leave={leave} />
           </>
         )}
       </section>
@@ -163,6 +168,7 @@ export function Workspace({
                   run(async () => {
                     reply(undefined);
                     remember([]);
+                    invalidate((n) => n + 1);
                     update([]);
                     set([]);
                     show("");
@@ -176,6 +182,7 @@ export function Workspace({
           </div>
         ))}
       </section>
+      <Privacy key={version} run={run} token={token} leave={leave} />
     </>
   );
 }

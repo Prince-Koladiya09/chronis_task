@@ -227,7 +227,9 @@ function Journal({
           </>
         )}
       </section>
-      {ready && <Workspace key={id} device={device} secret={secret} token={token} run={run} />}
+      {ready && (
+        <Workspace leave={leave} key={id} device={device} secret={secret} token={token} run={run} />
+      )}
     </>
   );
 }
