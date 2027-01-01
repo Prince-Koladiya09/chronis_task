@@ -3,6 +3,7 @@ import { z } from "zod";
 import { authorize, type Options } from "./auth";
 import { safeDevice } from "./devices";
 import { missing } from "./core";
+import { expire } from "./worker";
 export const publicJob = { id: true, status: true, snapshotAt: true };
 export function exportsApi(app: Express, options: Options) {
   app.post(
@@ -36,15 +37,26 @@ export function exportsApi(app: Express, options: Options) {
     ),
   );
   app.get(
+    "/api/exports/:id/download",
+    authorize(options, "owner", async ({ tx, ownerId, now }, req) => {
+      await expire(tx, ownerId, now);
+      const row = await tx.exportJob.findFirst({
+        where: { id: String(req.params.id), ownerId, status: "ready" },
+      });
+      if (!row?.artifact) return missing();
+      return JSON.parse(row.artifact);
+    }),
+  );
+  app.get(
     "/api/exports/:id",
-    authorize(
-      options,
-      "owner",
-      async ({ tx, ownerId }, req) =>
+    authorize(options, "owner", async ({ tx, ownerId, now }, req) => {
+      await expire(tx, ownerId, now);
+      return (
         (await tx.exportJob.findFirst({
           where: { id: String(req.params.id), ownerId },
           select: publicJob,
-        })) ?? missing(),
-    ),
+        })) ?? missing()
+      );
+    }),
   );
 }
