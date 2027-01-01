@@ -1,3 +1,4 @@
+import { rebuild } from "./rebuild";
 import { batch } from "../../packages/contracts/events";
 import type { Context } from "./auth";
 import { digest, reject } from "./core";
@@ -35,5 +36,6 @@ export async function ingest(ctx: Context, input: unknown) {
     await tx.event.create({ data: { ...row, ownerId, deviceId } });
     inserted++;
   }
+  if (inserted) await rebuild(tx, ownerId);
   return { inserted, duplicates: events.length - inserted };
 }
