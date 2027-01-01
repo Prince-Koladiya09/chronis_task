@@ -28,15 +28,13 @@ export const errors: ErrorRequestHandler = (error, _req, res, _next) => {
   if (error instanceof z.ZodError) {
     const issue = error.issues[0];
     const large = issue.code === "too_big" || issue.message === "byte limit";
-    res
-      .status(large ? 413 : 400)
-      .json({
-        code: large ? "limit" : "invalid",
-        message:
-          (large ? "Size limit exceeded" : "Invalid value") +
-          " at " +
-          (issue.path.join(".") || "request"),
-      });
+    res.status(large ? 413 : 400).json({
+      code: large ? "limit" : "invalid",
+      message:
+        (large ? "Size limit exceeded" : "Invalid value") +
+        " at " +
+        (issue.path.join(".") || "request"),
+    });
     return;
   }
   const p =
@@ -44,7 +42,7 @@ export const errors: ErrorRequestHandler = (error, _req, res, _next) => {
       ? error
       : error.status === 413
         ? new Problem(413, "limit", "Request exceeds 1 MiB.")
-        : error.status === 400
+        : error.status === 400 || error.status === 415
           ? new Problem(400, "invalid", "Malformed request.")
           : new Problem(500, "internal", "Request failed. Please retry.");
   res.status(p.status).json({ code: p.code, message: p.message });
