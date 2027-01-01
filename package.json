@@ -1,0 +1,23 @@
+{
+  "name": "chronis_task",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Prince-Koladiya09/chronis_task.git"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/Prince-Koladiya09/chronis_task/issues"
+  },
+  "homepage": "https://github.com/Prince-Koladiya09/chronis_task#readme",
+  "private": true,
+  "workspaces": [
+    "apps/api",
+    "apps/web",
+    "packages/contracts"
+  ]
+}
