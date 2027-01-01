@@ -30,6 +30,7 @@
     "apps/web",
     "packages/contracts"
   ],
+  "overrides": {"@prisma/config":{"deepmerge-ts":"8.0.3","effect":"3.22.6"}},
   "dependencies": {
     "@biomejs/biome": "^2.6.12",
     "@playwright/test": "^1.66.1",
