@@ -46,3 +46,35 @@ On Linux use `npx playwright install --with-deps chromium` if OS libraries are m
 ## Practice constraints
 
 Compose publishes the app on loopback. Database passwords and the default audit key are public fixture values. Set a stable private AUDIT_KEY before first use to make independent verification meaningful. Do not deploy this configuration. No microphone, cloud AI, analytics or browser transcript storage is used.
+
+## Architecture and trade-offs
+
+A Vite build supplies static React assets to one Express process. The client calls same-origin /api routes. Zod checks request shape. Prisma transactions write to PostgreSQL. The same process polls PostgreSQL for export jobs. This keeps locking and recovery in one database. A separate queue would add another service and another place to coordinate deletion.
+
+| Choice | Alternative considered | Decisive case and check |
+|---|---|---|
+| Argon2id passwords, random 256-bit bearer tokens with server-side digests and eight-hour expiry | Self-contained access tokens | Logout needs immediate revocation. Refresh forgets browser credentials, which reduces persistence on shared devices. See session.test.ts. |
+| Separate device secrets and owner sessions | One token for both | A device must never register devices or export data. Save its secret when shown, then enter it again after refresh. See device.test.ts. |
+| Owner-scoped rows and composite evidence foreign keys | Shared person records | Both accounts can mention Mira without a cross-owner lookup. See ask.test.ts. |
+| Strict switch revisions and half-open historical ON periods | Current state alone | A delayed upload from a historical OFF period would pass when a device reopens. Current OFF rejects even identical retries. Server time and revision break ties. See history.test.ts. |
+| Up to 100 events, 8 KiB per text and 1 MiB JSON | Character limits alone | A four-byte emoji counts as four bytes. The request cap bounds parsing and includes JSON overhead. Use explicit offsets and at most millisecond precision. See contracts.test.ts. |
+| Unique device and event ID, plus comparison of text, sequence and normalized instant | Last writer wins | Concurrent retries should store once. A changed payload returns 409 and rolls back every insertion. Order by instant, device ID, sequence and event ID. See batches.test.ts. |
+| Rebuild one owner's memories inside each successful change | Incrementally patching links | Deletion can restore an older valid window. Group normalized statements across devices. Count distinct UTC dates and retain every source in the latest qualifying 30 calendar days. See groups.test.ts and deletion.test.ts. |
+| Simple prefix and topic rules with live citations | Generative answers | No inference about unsupported topics. Last Tuesday always means the preceding Tuesday, seven days earlier on Tuesday. Date resolution uses capture time in UTC. See rules.test.ts and ask.test.ts. |
+| Snapshot inside the owner transaction | Requery by capture time in the worker | A later event can be backdated. Freeze the safe projection after locking the owner, before returning 202. Worker retries use the original JSON. See exports.test.ts. |
+
+### Privacy boundaries
+
+Every authenticated operation reads credentials, locks the user row with SELECT FOR UPDATE and rechecks credentials, pending state and deletion generation before doing work. Device state is checked while holding that lock. This serializes operations for one owner. Unrelated owners use separate rows. A process-local mutex would fail with another connection.
+
+The erase boundary is the commit that sets pending and increments the generation. Cleanup removes earlier commits and revokes credentials. A waiting request fails on the new generation or missing credentials. Cleanup and its count-only audit entry commit together. A periodic recovery pass resumes pending erases after restart. The account remains available for a fresh sign-in after cleanup.
+
+A worker marks a job running, packages it outside the transaction, then locks the owner again. Publication requires the same generation, job and attempt. An interrupted claim becomes retryable after 60 seconds, with three attempts total. Jobs expire 24 hours after snapshot time. A deletion removes all of that owner's jobs, including unfinished ones. Previously downloaded copies remain outside the service.
+
+Individual deletion keeps a SHA-256 marker of the device ID and local event ID until full erase. This prevents a replay and is included in the export. Predictable IDs can be guessed by someone with the marker and device ID. The marker is not encryption.
+
+The Compose runtime role can select and insert audit records. A trigger also rejects updates, deletes and truncation. verifyAudit recomputes an ordered HMAC chain against a separate checkpoint. A changed row, insertion or missing suffix breaks verification with an intact checkpoint. A database administrator with key access or a coherent rollback of both tables can defeat this local check. The default key is public and only suitable for fixtures. Raw request logging is disabled.
+
+### Sources and scope
+
+The supplied SDE assignment, PRD and revised working instructions define the required behavior. The repository contains generated practice code. No live Chronis system was tested. See the [checkout action](https://github.com/actions/checkout) and [Node setup action](https://github.com/actions/setup-node) for the workflow dependencies. The lockfile records tool versions. Patched effect and deepmerge-ts versions are scoped to Prisma configuration. Recheck them on the next Prisma upgrade.
