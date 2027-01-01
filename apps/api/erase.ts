@@ -1,3 +1,4 @@
+import { record } from "./audit";
 import type { Express } from "express";
 import { z } from "zod";
 import { authorize, type Options } from "./auth";
@@ -18,7 +19,7 @@ export async function cleanup(ownerId: string, now: Date) {
       exports: (await tx.exportJob.deleteMany({ where })).count,
       sessions: (await tx.session.deleteMany({ where })).count,
     };
-    await tx.eraseAudit.create({ data: { ownerId, at: now, counts } });
+    await record(tx, ownerId, now, counts);
     await tx.user.update({ where: { id: ownerId }, data: { pending: false } });
     return counts;
   });

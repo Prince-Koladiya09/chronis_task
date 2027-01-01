@@ -10,4 +10,4 @@ RUN npm ci && npx prisma generate
 COPY . .
 RUN npm run build
 USER node
-CMD ["sh","-c","npx prisma migrate deploy && npm start"]
+CMD ["sh","-c","npx prisma migrate deploy && npx prisma db execute --file prisma/runtime.sql --schema prisma/schema.prisma && DATABASE_URL=$RUNTIME_URL npm start"]
