@@ -3,6 +3,7 @@ import type { Capture } from "../../packages/contracts/events";
 import { api, list, type Device, type Run } from "./client";
 import { Evidence, type Memory, type Answer } from "./Evidence";
 import { Privacy } from "./Privacy";
+import { scenario } from "./scenarios";
 export type Source = Capture & { id: string; deviceId: string };
 export function Workspace({
   devices,
@@ -49,6 +50,26 @@ export function Workspace({
     <>
       <section>
         <h2>Capture simulator</h2>
+        {(import.meta.env.DEV || import.meta.env.VITE_SCENARIOS === "local") && device && (
+          <details>
+            <summary>Local scenarios</summary>
+            <p>These replace the draft. Send the batch to test the actual switch rules.</p>
+            <button
+              type="button"
+              onClick={() => set(scenario("duplicate", new Date(), crypto.randomUUID()))}
+            >
+              Duplicate batch
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                set(scenario("delayed", new Date(device.reportedAt), crypto.randomUUID()))
+              }
+            >
+              Delayed event
+            </button>
+          </details>
+        )}
         <p>Use an ISO time with an offset inside an ON interval. A resend keeps every ID.</p>
         {batch.map((row, i) => (
           <div className="entry" key={i}>

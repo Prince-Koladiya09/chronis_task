@@ -8,6 +8,7 @@ COPY packages/contracts/package.json packages/contracts/
 COPY prisma/schema.prisma prisma/
 RUN npm ci && npx prisma generate
 COPY . .
+ARG VITE_SCENARIOS
 RUN npm run build
 USER node
 CMD ["sh","-c","npx prisma migrate deploy && npx prisma db execute --file prisma/runtime.sql --schema prisma/schema.prisma && DATABASE_URL=$RUNTIME_URL npm start"]
