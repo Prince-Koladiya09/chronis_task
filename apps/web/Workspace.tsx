@@ -128,7 +128,6 @@ export function Workspace({
                 <Evidence memory={m} />
               </div>
             ))}
-            <Privacy key={version} run={run} token={token} leave={leave} />
           </>
         )}
       </section>

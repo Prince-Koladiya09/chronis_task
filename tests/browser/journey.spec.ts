@@ -1,0 +1,48 @@
+import { test, expect } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+test("T13 keyboard signup, capture, refusal, citations, export and erase", async ({ page }) => {
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.getByLabel("Email")).toBeFocused();
+  const email = randomUUID() + "@example.test";
+  await page.keyboard.type(email);
+  await page.getByLabel("Password").fill("fixture-password");
+  await button("Create account").press("Enter");
+  await page.getByLabel("New device").fill("Clip");
+  await button("Register").click();
+  await expect(page.getByText("Clip · Capture OFF")).toBeVisible();
+  await button("Turn ON").click();
+  await expect(button("Turn OFF")).toBeVisible();
+  await button("Add event").click();
+  await page
+    .getByLabel("text", { exact: true })
+    .fill("I decided to learn German. <script>test</script>");
+  await button("Send batch").click();
+  await expect(page.getByText(/1 stored/)).toBeVisible();
+  await button("Send batch").click();
+  await expect(page.getByText(/1 duplicates/)).toBeVisible();
+  await button("Turn OFF").click();
+  await button("Send batch").click();
+  await expect(page.getByText(/Capture is OFF/)).toBeVisible();
+  await page.getByLabel("Question").fill("What did I decide?");
+  await button("Ask").click();
+  await expect(page.getByRole("link", { name: "View memory" })).toBeVisible();
+  await expect(button("Start export")).toHaveCount(1);
+  await page.locator("summary").first().click();
+  await expect(page.locator("blockquote").first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await button("Start export").click();
+  const download = page.waitForEvent("download");
+  await button("Download JSON").click();
+  expect((await download).suggestedFilename()).toBe("chronis.json");
+  page.once("dialog", (d) => d.accept());
+  await button("Delete event").click();
+  await expect(page.getByText("No captures yet.")).toBeVisible();
+  await button("Ask").click();
+  await expect(page.getByText(/couldn't find/)).toBeVisible();
+  await page.getByLabel("Type ERASE to confirm").fill("ERASE");
+  await button("Erase permanently").click();
+  await expect(button("Sign in")).toBeVisible();
+  await expect(page.getByText("Clip", { exact: true })).toHaveCount(0);
+});

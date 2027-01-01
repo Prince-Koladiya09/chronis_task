@@ -43,9 +43,11 @@ function App() {
         <strong>◉ Chronis</strong>
         <span>Private journal</span>
       </header>
-      <div role="status">{busy ? "Working…" : ""}</div>
+      <div className="progress" role="status">
+        {busy ? "Working…" : ""}
+      </div>
       <div role="alert">{message}</div>
-      <fieldset disabled={busy}>
+      <fieldset disabled={busy} aria-busy={busy}>
         {session ? (
           <Journal
             key={session.token}
