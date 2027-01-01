@@ -118,3 +118,7 @@ Tests  2 passed (2)
 ```
 
 Additional findings included rejection of minute-only timestamps with an explicit offset and two privacy panels after asking a question. Normalization before validation and a single persistent Privacy component corrected these. See ingest.test.ts and the browser journey.
+
+## Verification and demo
+
+See the [T01–T13 results and clean-run notes](docs/verification.md) and [practice walkthrough](docs/demo.md). Every push to main triggers [GitHub Actions](https://github.com/Prince-Koladiya09/chronis_task/actions/workflows/ci.yml). The workflow only validates the code.

@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { type Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 import type { ErrorRequestHandler } from "express";
 import { z } from "zod";
 
