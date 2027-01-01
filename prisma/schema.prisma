@@ -1,0 +1,136 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String           @id @default(uuid())
+  email      String           @unique
+  password   String
+  createdAt  DateTime         @default(now())
+  generation Int              @default(0)
+  pending    Boolean          @default(false)
+  sessions   Session[]
+  devices    Device[]
+  memories   Memory[]
+  jobs       ExportJob[]
+  audits     EraseAudit[]
+  checkpoint AuditCheckpoint?
+}
+
+model Session {
+  digest  String   @id
+  ownerId String
+  owner   User     @relation(fields: [ownerId], references: [id])
+  expires DateTime
+
+  @@index([ownerId])
+}
+
+model Device {
+  id         String               @id @default(uuid())
+  ownerId    String
+  owner      User                 @relation(fields: [ownerId], references: [id])
+  name       String
+  digest     String               @unique
+  on         Boolean              @default(false)
+  revision   Int                  @default(0)
+  reportedAt DateTime             @default(now())
+  reports    SwitchReport[]
+  events     Event[]
+  markers    DeletedEventMarker[]
+
+  @@unique([ownerId, id])
+}
+
+model SwitchReport {
+  deviceId String
+  device   Device   @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  revision Int
+  on       Boolean
+  at       DateTime
+
+  @@id([deviceId, revision])
+}
+
+model Event {
+  id         String         @id @default(uuid())
+  ownerId    String
+  deviceId   String
+  device     Device         @relation(fields: [ownerId, deviceId], references: [ownerId, id], onDelete: Cascade)
+  eventId    String
+  sequence   Int
+  capturedAt DateTime
+  text       String
+  links      MemorySource[]
+
+  @@unique([deviceId, eventId])
+  @@unique([ownerId, id])
+  @@index([ownerId, capturedAt])
+}
+
+model DeletedEventMarker {
+  deviceId String
+  device   Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  marker   String
+
+  @@id([deviceId, marker])
+}
+
+model Memory {
+  id      String         @id
+  ownerId String
+  owner   User           @relation(fields: [ownerId], references: [id])
+  kind    String
+  quote   String
+  latest  DateTime
+  sources MemorySource[]
+
+  @@unique([ownerId, id])
+  @@index([ownerId, latest])
+}
+
+model MemorySource {
+  ownerId  String
+  memoryId String
+  eventId  String
+  memory   Memory @relation(fields: [ownerId, memoryId], references: [ownerId, id], onDelete: Cascade)
+  event    Event  @relation(fields: [ownerId, eventId], references: [ownerId, id], onDelete: Cascade)
+
+  @@id([memoryId, eventId])
+}
+
+model ExportJob {
+  id         String   @id @default(uuid())
+  ownerId    String
+  owner      User     @relation(fields: [ownerId], references: [id])
+  generation Int
+  status     String   @default("queued")
+  snapshotAt DateTime
+  frozen     Json?
+  artifact   String?
+  attempts   Int      @default(0)
+  updated    DateTime @updatedAt
+
+  @@index([ownerId, id])
+}
+
+model EraseAudit {
+  id      Int      @id @default(autoincrement())
+  ownerId String
+  owner   User     @relation(fields: [ownerId], references: [id])
+  at      DateTime
+  counts  Json
+
+  @@index([ownerId, id])
+}
+
+model AuditCheckpoint {
+  ownerId String @id
+  owner   User   @relation(fields: [ownerId], references: [id])
+  digest  String
+}
