@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { api, list, Failure, type Session, type Device, type Run } from "./client";
 import "./style.css";
+import { Workspace } from "./Workspace";
 function App() {
   const [session, set] = useState<Session>();
   const [busy, pending] = useState(false),
@@ -224,6 +225,7 @@ function Journal({
           </>
         )}
       </section>
+      <Workspace key={id} device={device} secret={secret} token={token} run={run} />
     </>
   );
 }
