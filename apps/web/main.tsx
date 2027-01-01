@@ -112,10 +112,12 @@ function Journal({
     [id, choose] = useState(""),
     [secret, key] = useState(""),
     [once, reveal] = useState("");
+  const [ready, loaded] = useState(false);
   const device = devices.find((d) => d.id === id);
   async function refresh() {
     const rows = await list<Device>("devices", token);
     update(rows);
+    loaded(true);
     choose((old) => old || rows[0]?.id || "");
   }
   useEffect(() => {
@@ -225,7 +227,7 @@ function Journal({
           </>
         )}
       </section>
-      <Workspace key={id} device={device} secret={secret} token={token} run={run} />
+      {ready && <Workspace key={id} device={device} secret={secret} token={token} run={run} />}
     </>
   );
 }

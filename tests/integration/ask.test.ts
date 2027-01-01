@@ -24,3 +24,12 @@ test("T01 T07 same name stays private, resolved date and no stale answers", asyn
     citations: [],
   });
 });
+test("T05 repeated evidence spans two devices and late arrivals", async () => {
+  const { f, send, token } = await setup();
+  await send([row(1), row(3)]).expect(200);
+  const { body } = await f.post("devices", token, { name: "second" });
+  await f.post("device/switch", body.secret, { revision: 1, on: true });
+  await f.post("device/events", body.secret, { events: [row(6)] }).expect(200);
+  const answer = await f.post("ask", token, { question: "What do I keep mentioning?" });
+  expect(answer.body.citations[0].sources).toHaveLength(3);
+});
